@@ -43,9 +43,9 @@ All example data is purely artificial. No real data will be used in this program
 
 Project Status
 
-Current Phase: Application Development
+Current Phase: Final Testing and Delivery
 
-The project proposal, security analysis, and core application features have been started. Development is still in progress, with additional testing, administration, documentation, and deployment work remaining.
+The project proposal, security analysis, and core application features have been implemented. ZAP and Bandit security testing has been completed, identified issues have been remediated, and final testing, administration, documentation, and deployment work remain.
 
 ## Project Backlog
 
@@ -70,6 +70,9 @@ The project proposal, security analysis, and core application features have been
 | US-15 | Add login rate limiting                                          | Complete | Login attempts are limited to five attempts per minute                          |
 | US-16 | Add general error handling                                       | Complete | API and frontend error responses include user-friendly messages                 |
 | US-17 | Connect the frontend and backend                                 | Complete | API service functions use the configured backend base URL                       |
+| US-29 | Perform a security review                                        | Complete | Authentication, authorization, input handling, CORS, secrets, logging, and data protection were reviewed |
+| US-35 | Run ZAP and Bandit security testing                              | Complete | Dynamic testing was performed with OWASP ZAP and static Python analysis was performed with Bandit |
+| US-36 | Remediate security testing findings                              | Complete | All issues identified as requiring remediation were fixed and the security backlog was reviewed |
 
 ### In Progress
 
@@ -91,7 +94,6 @@ The project proposal, security analysis, and core application features have been
 | US-26 | Improve appointment search and filtering              | Medium   | Users and administrators can filter appointments by date, status, service, or customer              |
 | US-27 | Add automated API tests                               | High     | Test registration, login, authorization, scheduling, rescheduling, cancellation, and validation     |
 | US-28 | Add frontend component tests                          | Medium   | Test protected routes, forms, user actions, and error states                                        |
-| US-29 | Perform a security review                             | High     | Validate authentication, authorization, input handling, CORS, secrets, logging, and data protection |
 | US-30 | Improve database configuration                        | Medium   | Support environment-specific database settings and migration-based schema management                |
 | US-31 | Add deployment configuration                          | Medium   | Provide production configuration for the frontend, backend, and environment variables               |
 | US-32 | Add monitoring and application logging                | Medium   | Capture actionable application, authentication, and error events without exposing sensitive data    |
