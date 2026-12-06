@@ -1,0 +1,51 @@
+# Provider-neutral deployment pipeline definition.
+# This is a workflow specification, not an executable GitHub Actions workflow.
+# Provider-specific deploy commands will be added after a hosting platform is selected.
+
+name: Appointment Scheduling - Deployment Pipeline
+
+trigger:
+  - pull_request targeting main
+  - push to main
+  - release tag matching v*
+
+environments:
+  - development: local developer workstation
+  - staging: pre-production verification environment
+  - production: live environment requiring manual approval
+
+release_artifact:
+  contents:
+    - frontend/dist
+    - backend application source
+    - backend/requirements.txt
+  identity:
+    - Git release tag
+    - source commit SHA
+
+stages:
+  - source: Checkout the reviewed source revision from GitHub.
+  - build:
+      - Install frontend dependencies.
+      - Install backend dependencies.
+      - Build the frontend with the Vite build script.
+      - Stop if a required build step fails.
+  - test_and_security:
+      - Run frontend lint and available automated tests.
+      - Run backend tests when present.
+      - Run Bandit against the Python backend.
+      - Review dependency audit results.
+      - Block release when required checks fail unless a documented risk exception is approved.
+  - package: Collect the frontend build and backend source into a versioned release artifact.
+  - deploy_staging: Deploy the artifact using protected deployment credentials.
+  - verify_staging:
+      - Confirm application availability.
+      - Test login and appointment workflows.
+      - Verify user/admin authorization boundaries.
+      - Verify security response headers.
+  - production_approval: Release owner reviews check results and staging evidence; manual approval is required.
+  - deploy_production: Deploy the same artifact that passed staging verification.
+  - verify_and_monitor:
+      - Complete production verification checklist.
+      - Review application/platform logs and availability.
+      - Initiate rollback when a critical failure is confirmed.
