@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { createAppointment } from "../services/api";
 import { useEffect, useState } from "react";
 
