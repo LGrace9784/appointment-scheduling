@@ -2,7 +2,7 @@ name: Appointment Scheduler CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, deployment-security-workflow]
   pull_request:
     branches: [main]
 
