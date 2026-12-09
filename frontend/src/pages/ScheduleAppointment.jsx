@@ -59,17 +59,9 @@ function ScheduleAppointment() {
         }
     }
 
-    const [minDateTime, setMinDateTime] = useState("");
-
-    useEffect(() => {
-        const now = new Date();
-
-        const localDateTime = new Date(
-            now.getTime() - now.getTimezoneOffset() * 60000
+    const minDateTime = new Date(
+    new Date().getTime() - new Date().getTimezoneOffset() * 60000
         ).toISOString().slice(0, 16);
-
-        setMinDateTime(localDateTime);
-    }, []);
 
     return (
         <div className="form-container">
