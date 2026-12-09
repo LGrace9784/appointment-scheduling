@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createAppointment } from "../services/api";
+import { useEffect, useState } from "react";
 
 function ScheduleAppointment() {
 
@@ -59,9 +60,17 @@ function ScheduleAppointment() {
         }
     }
 
-    const minDateTime = new Date(
-        Date.now() - new Date().getTimezoneOffset() * 60000)
-        .toISOString().slice(0, 16);
+    const [minDateTime, setMinDateTime] = useState("");
+
+    useEffect(() => {
+        const now = new Date();
+
+        const localDateTime = new Date(
+            now.getTime() - now.getTimezoneOffset() * 60000
+        ).toISOString().slice(0, 16);
+
+        setMinDateTime(localDateTime);
+    }, []);
 
     return (
         <div className="form-container">
