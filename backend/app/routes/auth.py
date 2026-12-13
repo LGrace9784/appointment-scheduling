@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -20,6 +22,7 @@ router = APIRouter(
     tags=["Authentication"]
 )
 
+logger = logging.getLogger(__name__)
 
 @router.post("/register", response_model=UserResponse)
 def register_user(
@@ -46,6 +49,11 @@ def register_user(
         db.add(new_user)
         db.commit()
         db.refresh(new_user)
+
+        logger.info(
+            "New account registered: user_id=%s",
+            new_user.id
+            )
 
     except IntegrityError:
         db.rollback()
@@ -84,7 +92,11 @@ def login_user(
     if not user or not verify_password(
         form_data.password,
         user.password_hash
-    ):
+        ):
+        logger.warning(
+            "Failed login attempt for submitted account"
+        )
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password.",
@@ -92,6 +104,11 @@ def login_user(
         )
 
     access_token = create_access_token(user.id)
+
+    logger.info(
+        "Successful login for user_id=%s",
+        user.id
+        )
 
     return {
         "access_token": access_token,
@@ -108,6 +125,13 @@ def require_admin(
     current_user: User = Depends(get_current_user)
 ):
     if current_user.role != "admin":
+        logger.warning(
+            "Unauthorized admin access attempt: "
+            "user_id=%s role=%s",
+            current_user.id,
+            current_user.role
+        )
+
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Administrator privileges required"

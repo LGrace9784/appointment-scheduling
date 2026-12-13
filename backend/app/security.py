@@ -1,4 +1,5 @@
 import os
+import logging
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -12,6 +13,7 @@ from jwt.exceptions import InvalidTokenError
 from .database import get_db
 from .models import User
 
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 
@@ -85,6 +87,7 @@ def get_current_user(
         user_id = int(user_id)
 
     except (InvalidTokenError, ValueError, TypeError):
+        logger.warning("Invalid or expired authentication token received")
         raise credentials_exception
 
     user = db.query(User).filter(
@@ -92,6 +95,7 @@ def get_current_user(
     ).first()
 
     if user is None:
+        logger.warning("Authentication failed: token references nonexistent user")
         raise credentials_exception
 
     return user

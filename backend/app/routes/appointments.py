@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
@@ -14,6 +16,7 @@ router = APIRouter(
     tags=["Appointments"]
 )
 
+logger = logging.getLogger(__name__)
 
 @router.post("/", response_model=schemas.AppointmentResponse, status_code=201)
 def create_appointment(
@@ -34,6 +37,12 @@ def create_appointment(
         db.add(new_appointment)
         db.commit()
         db.refresh(new_appointment)
+
+        logger.info(
+            "Appointment created: appointment_id=%s user_id=%s",
+            new_appointment.id,
+            current_user.id
+            )
 
         return new_appointment
 
@@ -137,8 +146,22 @@ def update_appointment(
         if update.status is not None:
             appointment.status = update.status
 
+        if update.status == "Cancelled":
+            logger.info(
+                "Appointment cancelled: appointment_id=%s user_id=%s",
+                appointment.id,
+                current_user.id
+            )
+
         db.commit()
         db.refresh(appointment)
+
+        logger.info(
+            "Appointment updated: appointment_id=%s user_id=%s status=%s",
+            appointment.id,
+            current_user.id,
+            appointment.status
+        )
 
         return appointment
 
